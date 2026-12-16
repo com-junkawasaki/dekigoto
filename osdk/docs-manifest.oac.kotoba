@@ -1,0 +1,96 @@
+; Markdown Documentation OaC Manifest for com-junkawasaki/dekigoto
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology com.junkawasaki.dekigotoactordb.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "com-junkawasaki/dekigoto")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 14)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 15925)
+    (:md/sha256 "4d5ab1c1fc5e5c2ede4594be6adbb5b6c6d0069912a1fde55e960af3fffc7e0f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "client/dekigotojs/README.md")
+    (:md/role :readme)
+    (:md/bytes 7445)
+    (:md/sha256 "c6315238a551f7b4a9aa792fb3d7292926290ef4f61958a23bca7700397a8a49"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "demo/nextjs-libsql/README.md")
+    (:md/role :readme)
+    (:md/bytes 4380)
+    (:md/sha256 "46b02ca45be3e0f329c84472338c0712554a4786f7074d8329eefe15b82f6633"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "demo/nextjs-supabase/README.md")
+    (:md/role :readme)
+    (:md/bytes 7469)
+    (:md/sha256 "2896ecbcbe519dce69ff79e0b7638a5eb4ffc3c22968a4d95f2a3975d4dca359"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/src/content/docs/architecture/merkle-dag.md")
+    (:md/role :spec)
+    (:md/bytes 13398)
+    (:md/sha256 "12366bb9110d7e0543d6824230e32e8094687b1353286622ed12487a2c803110"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/src/content/docs/architecture/process-network.md")
+    (:md/role :spec)
+    (:md/bytes 11218)
+    (:md/sha256 "c39afb8b90e08ba18bdd95be33f5dcd33ecaefa278e83e647bff531fe58cb6dd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/src/content/docs/components/eventstore.md")
+    (:md/role :doc)
+    (:md/bytes 15030)
+    (:md/sha256 "44e6f179ccd11ed3c74918393d93fcd8827cff599e1d7faffa73e3f3212953dd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "docs/src/content/docs/components/security-gateway.md")
+    (:md/role :doc)
+    (:md/bytes 11339)
+    (:md/sha256 "a514c7791773fd24c9a27283bd37bbaadaa5ba22df728867ec462270a933a19c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/src/content/docs/getting-started/installation.md")
+    (:md/role :doc)
+    (:md/bytes 6494)
+    (:md/sha256 "6bac946f247124c0b5f09cd36aa58666fc2c74546874328263796c0a7dbb7583"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "docs/src/content/docs/getting-started/overview.md")
+    (:md/role :doc)
+    (:md/bytes 5677)
+    (:md/sha256 "f0422bf0b0628d0fd19197858455a531846a74cbe6cb6f4893a9822a370ea85e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "docs/src/content/docs/getting-started/quick-start.md")
+    (:md/role :doc)
+    (:md/bytes 6727)
+    (:md/sha256 "f62d7f649d829e15ede01458acb447f4e0bbab611b63a3898a2d40af7a2e26cc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "docs/src/content/docs/index.md")
+    (:md/role :doc)
+    (:md/bytes 3797)
+    (:md/sha256 "a169519b6ac270253acda4cca456bb8704f7c1b5eaaa99e26a5add26290ebb35"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "impl/typescript/README.md")
+    (:md/role :readme)
+    (:md/bytes 3911)
+    (:md/sha256 "f517df65a220a4cde10c7eb9acea7c465298624aef707e32e9294f7f1e4fe901"))
+
+  (instance :gov/DocumentationArtifact :md/doc-14
+    (:md/path "impl/typescript/docs/docs/README.md")
+    (:md/role :readme)
+    (:md/bytes 1604)
+    (:md/sha256 "9d5901b9a7c76174e6372535975a00056ecfb6a057c5101c64199e894e56aad3"))
+
+)

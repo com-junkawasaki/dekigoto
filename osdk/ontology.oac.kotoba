@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for com-junkawasaki/dekigoto
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology com.junkawasaki.dekigotoactordb.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "com-junkawasaki/dekigoto")
+  (:iri-base "https://itonami.cloud/ns/dekigoto-actordb#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :dekigoto-actordb/ActorAggregate
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :dekigoto-actordb/entityId)
+    (:required [:dekigoto-actordb/entityId :dekigoto-actordb/actorType :dekigoto-actordb/eventCount :dekigoto-actordb/lastSequenceNumber :dekigoto-actordb/isActive :dekigoto-actordb/lastModifiedAt])
+    (:invariant "Every event appended to an actor must have a strictly monotonically increasing sequence number; concurrent writes must be rejected.")
+    (:meaning "Enforces single-writer serializability within each actor aggregate."))
+
+  (class :dekigoto-actordb/EventRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :dekigoto-actordb/entityId)
+    (:required [:dekigoto-actordb/entityId :dekigoto-actordb/eventType :dekigoto-actordb/payloadJson :dekigoto-actordb/sequenceNumber :dekigoto-actordb/jwsSignature :dekigoto-actordb/occurredAt])
+    (:invariant "A projection's refreshLagMs must be non-negative and the projection must replay all events up to the actor's lastSequenceNumber before servi")
+    (:meaning "Guarantees that projections stay consistent with their source actor event streams."))
+
+  (class :dekigoto-actordb/ProjectionView
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :dekigoto-actordb/entityId)
+    (:required [:dekigoto-actordb/entityId :dekigoto-actordb/viewName :dekigoto-actordb/queryExpression :dekigoto-actordb/isMaterialized :dekigoto-actordb/refreshLagMs :dekigoto-actordb/lastRefreshedAt])
+    (:invariant "An EventRecord is only valid if its jwsSignature field is non-empty and verifies against the issuing actor's public key.")
+    (:meaning "Ensures every event carries a verifiable JWS signature for zero-trust messaging."))
+
+  (class :dekigoto-actordb/StorageBackend
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :dekigoto-actordb/entityId)
+    (:required [:dekigoto-actordb/entityId :dekigoto-actordb/backendType :dekigoto-actordb/diskSizeBytes :dekigoto-actordb/compactionRatio :dekigoto-actordb/isHealthy :dekigoto-actordb/provisionedAt])
+    (:invariant "When columnMaskingEnabled is true on the governing SecurityPolicy, masked columns must return null or a redacted sentinel in all ProjectionV")
+    (:meaning "Applies row-level security and column masking within projection queries."))
+
+  (class :dekigoto-actordb/SecurityPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :dekigoto-actordb/entityId)
+    (:required [:dekigoto-actordb/entityId :dekigoto-actordb/policyName :dekigoto-actordb/accessMode :dekigoto-actordb/mtlsRequired :dekigoto-actordb/columnMaskingEnabled :dekigoto-actordb/issuedAt])
+    (:invariant "An ActorAggregate cannot accept new events if any linked StorageBackend has isHealthy set to false.")
+    (:meaning "Prevents writes to unhealthy storage backends."))
+
+  (class :dekigoto-actordb/DemoApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :dekigoto-actordb/entityId)
+    (:required [:dekigoto-actordb/entityId :dekigoto-actordb/appName :dekigoto-actordb/framework :dekigoto-actordb/language :dekigoto-actordb/isDeployed :dekigoto-actordb/lastDeployedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A reference application (Next.js, etc.) demonstrating ActorDB integration patterns."))
+
+  (relation :dekigoto-actordb/actorHasEvents
+    (:from :dekigoto-actordb/ActorAggregate)
+    (:to :dekigoto-actordb/EventRecord)
+    (:foreign-key :dekigoto-actordb/entityId))
+
+  (relation :dekigoto-actordb/projectionConsumesActor
+    (:from :dekigoto-actordb/ProjectionView)
+    (:to :dekigoto-actordb/ActorAggregate)
+    (:foreign-key :dekigoto-actordb/entityId))
+
+  (relation :dekigoto-actordb/actorUsesBackend
+    (:from :dekigoto-actordb/ActorAggregate)
+    (:to :dekigoto-actordb/StorageBackend)
+    (:foreign-key :dekigoto-actordb/entityId))
+
+  (relation :dekigoto-actordb/policyGovernsActor
+    (:from :dekigoto-actordb/SecurityPolicy)
+    (:to :dekigoto-actordb/ActorAggregate)
+    (:foreign-key :dekigoto-actordb/entityId))
+
+  (relation :dekigoto-actordb/demoShowcasesActor
+    (:from :dekigoto-actordb/DemoApplication)
+    (:to :dekigoto-actordb/ActorAggregate)
+    (:foreign-key :dekigoto-actordb/entityId))
+
+  (cross-relation :dekigoto-actordb/dekigotoActordbToRepositoryAnchor
+    (:from :dekigoto-actordb/ActorAggregate)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :dekigoto-actordb/repositoryAnchorId))
+
+  (cross-relation :dekigoto-actordb/dekigotoActordbToCanonicalParent
+    (:from :dekigoto-actordb/ActorAggregate)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :dekigoto-actordb/canonicalTargetId))
+
+  (action :dekigoto-actordb/append-event
+    (:target :dekigoto-actordb/EventRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append a new event to an actor's log with JWS signing and sequence validation."))
+
+  (action :dekigoto-actordb/promote-projection
+    (:target :dekigoto-actordb/ProjectionView)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promote an on-demand projection to a materialized persistent view."))
+
+  (action :dekigoto-actordb/rotate-security-policy
+    (:target :dekigoto-actordb/SecurityPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issue a new version of an ABAC/RBAC policy with updated access rules."))
+
+  (action :dekigoto-actordb/compact-storage-backend
+    (:target :dekigoto-actordb/StorageBackend)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger compaction on a storage backend to reclaim disk space."))
+
+  (action :dekigoto-actordb/deploy-demo-application
+    (:target :dekigoto-actordb/DemoApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploy or redeploy a demo application against the ActorDB cluster."))
+
+)
